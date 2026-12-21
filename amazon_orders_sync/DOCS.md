@@ -1,0 +1,1 @@
+Fill in the options (Amazon login, optional authenticator-app setup key for unattended 2FA, a PRIVATE GitHub data repo and a fine-grained token with Contents read/write on that repo only). Set `run_now` to true once to test; it also runs daily at `run_hour`. Credentials are kept only in the add-on options. The saved Amazon session lives in /data.
