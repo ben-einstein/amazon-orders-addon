@@ -6,6 +6,7 @@ RUN apt-get update \
     && pip install --no-cache-dir "amazon-orders[browser]" \
     && test -x /usr/bin/chromium
 ENV AMAZON_BROWSER_EXECUTABLE_PATH=/usr/bin/chromium
+ENV AMAZON_AUTH_FORMS_CLASSES='["amazonauth.contrib.browser.playwright.PlaywrightAcicForm","amazonauth.contrib.browser.playwright.PlaywrightJSAuthForm"]'
 COPY run.sh /run.sh
 RUN chmod +x /run.sh
 CMD ["/run.sh"]

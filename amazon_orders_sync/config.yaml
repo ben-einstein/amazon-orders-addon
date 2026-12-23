@@ -1,5 +1,5 @@
 name: Amazon Orders Sync
-version: "0.1.5"
+version: "0.1.6"
 slug: amazon_orders_sync
 description: Daily export of Amazon orders, items and transactions to a private GitHub repo, using the unofficial amazon-orders library.
 arch:
