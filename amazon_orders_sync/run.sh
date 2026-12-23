@@ -5,6 +5,8 @@ OPT=/data/options.json
 cfg() { jq -r --arg k "$1" '.[$k] // empty' "$OPT"; }
 log() { echo "[$(date -u +%FT%TZ)] $*"; }
 export HOME=/data
+# HA Green is slow; the library defaults to a 30s browser challenge timeout.
+export AMAZON_BROWSER_TIMEOUT=120
 export AMAZON_USERNAME="$(cfg amazon_username)"
 export AMAZON_PASSWORD="$(cfg amazon_password)"
 export AMAZON_OTP_SECRET_KEY="$(cfg amazon_otp_secret_key)"
@@ -18,7 +20,7 @@ AO() { amazon-orders --username "$AMAZON_USERNAME" --password "$AMAZON_PASSWORD"
 redact() { if [ -n "$TOKEN" ]; then sed "s/${TOKEN}/***/g"; else cat; fi; }
 
 do_run() {
-  log "Export starting (run.sh 0.1.6; user set: $([ -n "$AMAZON_USERNAME" ] && echo yes || echo NO); password set: $([ -n "$AMAZON_PASSWORD" ] && echo yes || echo NO); otp key set: $([ -n "$AMAZON_OTP_SECRET_KEY" ] && echo yes || echo no))"
+  log "Export starting (run.sh 0.1.7; user set: $([ -n "$AMAZON_USERNAME" ] && echo yes || echo NO); password set: $([ -n "$AMAZON_PASSWORD" ] && echo yes || echo NO); otp key set: $([ -n "$AMAZON_OTP_SECRET_KEY" ] && echo yes || echo no))"
   mkdir -p /data/out
   if ! AO check-session --verify 2>&1 | tail -3 | grep -q "Amazon accepts"; then
     log "No saved session; logging in"
