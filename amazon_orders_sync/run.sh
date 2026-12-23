@@ -18,9 +18,9 @@ AO() { amazon-orders --username "$AMAZON_USERNAME" --password "$AMAZON_PASSWORD"
 redact() { if [ -n "$TOKEN" ]; then sed "s/${TOKEN}/***/g"; else cat; fi; }
 
 do_run() {
-  log "Export starting"
+  log "Export starting (run.sh 0.1.3; user set: $([ -n "$AMAZON_USERNAME" ] && echo yes || echo NO); password set: $([ -n "$AMAZON_PASSWORD" ] && echo yes || echo NO); otp key set: $([ -n "$AMAZON_OTP_SECRET_KEY" ] && echo yes || echo no))"
   mkdir -p /data/out
-  if ! AO check-session --verify >/dev/null 2>&1; then
+  if ! AO check-session --verify 2>&1 | tail -3 | grep -q "Amazon accepts"; then
     log "No saved session; logging in"
     AO login || { log "ERROR: login failed (captcha, WAF or 2FA?)"; return 1; }
   fi
