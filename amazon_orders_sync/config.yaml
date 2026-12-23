@@ -1,11 +1,13 @@
 name: Amazon Orders Sync
-version: "0.1.7"
+version: "0.1.8"
 slug: amazon_orders_sync
 description: Daily export of Amazon orders, items and transactions to a private GitHub repo, using the unofficial amazon-orders library.
 arch:
   - aarch64
   - amd64
 init: false
+map:
+  - addon_config:rw
 startup: services
 boot: auto
 options:

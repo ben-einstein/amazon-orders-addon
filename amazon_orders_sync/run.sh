@@ -20,8 +20,14 @@ AO() { amazon-orders --username "$AMAZON_USERNAME" --password "$AMAZON_PASSWORD"
 redact() { if [ -n "$TOKEN" ]; then sed "s/${TOKEN}/***/g"; else cat; fi; }
 
 do_run() {
-  log "Export starting (run.sh 0.1.7; user set: $([ -n "$AMAZON_USERNAME" ] && echo yes || echo NO); password set: $([ -n "$AMAZON_PASSWORD" ] && echo yes || echo NO); otp key set: $([ -n "$AMAZON_OTP_SECRET_KEY" ] && echo yes || echo no))"
+  log "Export starting (run.sh 0.1.8; user set: $([ -n "$AMAZON_USERNAME" ] && echo yes || echo NO); password set: $([ -n "$AMAZON_PASSWORD" ] && echo yes || echo NO); otp key set: $([ -n "$AMAZON_OTP_SECRET_KEY" ] && echo yes || echo no))"
   mkdir -p /data/out
+  # Import a session created on another machine (drop cookies.json in the add-on's config folder).
+  SD=/data/.config/amazonorders
+  if [ -f /config/cookies.json ] && [ /config/cookies.json -nt "$SD/cookies.json" ]; then
+    mkdir -p "$SD" && cp /config/cookies.json "$SD/cookies.json" && chmod 600 "$SD/cookies.json" \
+      && log "Imported session from /config/cookies.json"
+  fi
   if ! AO check-session --verify 2>&1 | tail -3 | grep -q "Amazon accepts"; then
     log "No saved session; logging in"
     AO login || { log "ERROR: login failed (captcha, WAF or 2FA?)"; return 1; }
