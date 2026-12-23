@@ -18,7 +18,7 @@ AO() { amazon-orders --username "$AMAZON_USERNAME" --password "$AMAZON_PASSWORD"
 redact() { if [ -n "$TOKEN" ]; then sed "s/${TOKEN}/***/g"; else cat; fi; }
 
 do_run() {
-  log "Export starting (run.sh 0.1.4; user set: $([ -n "$AMAZON_USERNAME" ] && echo yes || echo NO); password set: $([ -n "$AMAZON_PASSWORD" ] && echo yes || echo NO); otp key set: $([ -n "$AMAZON_OTP_SECRET_KEY" ] && echo yes || echo no))"
+  log "Export starting (run.sh 0.1.5; user set: $([ -n "$AMAZON_USERNAME" ] && echo yes || echo NO); password set: $([ -n "$AMAZON_PASSWORD" ] && echo yes || echo NO); otp key set: $([ -n "$AMAZON_OTP_SECRET_KEY" ] && echo yes || echo no))"
   mkdir -p /data/out
   if ! AO check-session --verify 2>&1 | tail -3 | grep -q "Amazon accepts"; then
     log "No saved session; logging in"
