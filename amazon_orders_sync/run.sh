@@ -13,18 +13,20 @@ DAYS="$(cfg lookback_days)"
 REPO="$(cfg github_repo)"
 TOKEN="$(cfg github_token)"
 WORK=/data/work
+# amazon-orders 6.x does NOT read AMAZON_USERNAME/PASSWORD from the environment; they must be CLI options.
+AO() { amazon-orders --username "$AMAZON_USERNAME" --password "$AMAZON_PASSWORD" "$@" </dev/null; }
 redact() { if [ -n "$TOKEN" ]; then sed "s/${TOKEN}/***/g"; else cat; fi; }
 
 do_run() {
   log "Export starting"
   mkdir -p /data/out
-  if ! amazon-orders check-session >/dev/null 2>&1; then
+  if ! AO check-session --verify >/dev/null 2>&1; then
     log "No saved session; logging in"
-    amazon-orders login || { log "ERROR: login failed (captcha, WAF or 2FA?)"; return 1; }
+    AO login || { log "ERROR: login failed (captcha, WAF or 2FA?)"; return 1; }
   fi
-  amazon-orders orders --last-3-months --full-details -o json > /data/out/orders.json.tmp \
+  AO orders --last-3-months --full-details -o json > /data/out/orders.json.tmp \
     && mv /data/out/orders.json.tmp /data/out/orders.json || { log "ERROR: orders failed"; return 1; }
-  amazon-orders transactions --days "$DAYS" -o json > /data/out/transactions.json.tmp \
+  AO transactions --days "$DAYS" -o json > /data/out/transactions.json.tmp \
     && mv /data/out/transactions.json.tmp /data/out/transactions.json || log "WARNING: transactions failed"
   if [ -n "$REPO" ] && [ -n "$TOKEN" ]; then
     rm -rf "$WORK"
